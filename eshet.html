@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>אשת חיל - לימוד אינטראקטיבי</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .verses-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .verses-panel h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .verse-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            background: #f8f9fa;
+        }
+
+        .verse-item:hover {
+            background: #e3f2fd;
+            border-color: #667eea;
+            transform: translateX(-5px);
+        }
+
+        .verse-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #764ba2;
+        }
+
+        .verse-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            margin-left: 10px;
+            font-weight: bold;
+        }
+
+        .verse-item.active .verse-number {
+            background: white;
+            color: #667eea;
+        }
+
+        .verse-text {
+            display: inline;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .explanation-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .explanation-panel h2 {
+            color: #764ba2;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .placeholder {
+            text-align: center;
+            color: #999;
+            padding: 50px 20px;
+        }
+
+        .placeholder-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .selected-verse {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            line-height: 1.8;
+        }
+
+        .explanation-text {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            line-height: 1.8;
+            font-size: 1.05em;
+        }
+
+        .explanation-text h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .explanation-text p {
+            margin-bottom: 10px;
+        }
+
+        .image-container {
+            text-align: center;
+            margin-top: 20px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .image-container img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>👑 אשת חיל 👑</h1>
+            <p class="subtitle">משלי פרק ל"א - לימוד אינטראקטיבי</p>
+        </header>
+
+        <div class="main-content">
+            <div class="verses-panel">
+                <h2>📖 הפסוקים</h2>
+                <div id="verses-list"></div>
+            </div>
+
+            <div class="explanation-panel">
+                <h2>💡 פרשנות והסבר</h2>
+                <div id="explanation-content">
+                    <div class="placeholder">
+                        <div class="placeholder-icon">📚</div>
+                        <p>לחץ על פסוק כדי לראות את הפרשנות והתמונה המלווה</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const verses = [
+            {
+                number: 10,
+                text: "אֵשֶׁת-חַיִל מִי יִמְצָא; וְרָחֹק מִפְּנִינִים מִכְרָהּ",
+                explanation: {
+                    title: "פתיחה - נדירות האישה המיוחדת",
+                    text: "הפסוק פותח בשאלה רטורית: מי ימצא אישה בעלת תכונות מיוחדות? הכוונה שאישה כזו היא נדירה ויקרת ערך. המשל לפנינים מדגיש שערכה גבוה מאוד - כמו אבני חן יקרות. בעולם העתיק, פנינים היו נחשבים לאחד הדברים היקרים ביותר."
+                },
+                image: "🔮"
+            },
+            {
+                number: 11,
+                text: "בָּטַח בָּהּ לֵב בַּעְלָהּ; וְשָׁלָל לֹא יֶחְסָר",
+                explanation: {
+                    title: "אמון מוחלט",
+                    text: "בעלה סומך עליה בביטחון מלא. המילה 'שלל' מתייחסת לרווחים ולפרנסה - הוא יודע שהבית לא יחסר דבר בזכות יכולותיה וניהולה הטוב. זהו יסוד חשוב במערכת יחסים - אמון הדדי ותחושת ביטחון."
+                },
+                image: "🤝"
+            },
+            {
+                number: 12,
+                text: "גְּמָלַתְהוּ טוֹב וְלֹא-רָע; כֹּל יְמֵי חַיֶּיהָ",
+                explanation: {
+                    title: "נאמנות לכל ימי החיים",
+                    text: "היא מתייחסת אליו בטוב ולא ברע, לאורך כל חייה. זו מחויבות לכל החיים, לא רק בתקופות הטובות. הפסוק מדגיש עקביות והתמדה בחיוביות ובטוב לב."
+                },
+                image: "💖"
+            },
+            {
+                number: 13,
+                text: "דָּרְשָׁה צֶמֶר וּפִשְׁתִּים; וַתַּעַשׂ בְּחֵפֶץ כַּפֶּיהָ",
+                explanation: {
+                    title: "חריצות ועבודת כפיים",
+                    text: "היא מחפשת בפעילות חומרי גלם (צמר ופשתים) ועובדת בידיה בשמחה. 'בחפץ כפיה' מלמד שהיא עושה זאת ברצון ובשמחה, לא מתוך כפייה. העבודה נעשית באהבה ובמסירות."
+                },
+                image: "🧵"
+            },
+            {
+                number: 14,
+                text: "הָיְתָה כָּאֳנִיּוֹת סוֹחֵר; מִמֶּרְחָק תָּבִיא לַחְמָהּ",
+                explanation: {
+                    title: "חכמה כלכלית ויוזמה",
+                    text: "כמו ספינת סוחרים שמביאה סחורות ממרחקים, כך היא יודעת איך להשיג את הטוב ביותר לביתה. היא לא מסתפקת במה שקרוב ונוח, אלא משקיעה מאמץ כדי להביא את המיטב. זו חכמה עסקית ויכולת תכנון."
+                },
+                image: "⛵"
+            },
+            {
+                number: 15,
+                text: "וַתָּקָם בְּעוֹד לַיְלָה וַתִּתֵּן טֶרֶף לְבֵיתָהּ; וְחֹק לְנַעֲרֹתֶיהָ",
+                explanation: {
+                    title: "מסירות ודאגה למשפחה",
+                    text: "היא קמה מוקדם (עוד בלילה) כדי להכין אוכל למשפחתה ולדאוג גם לעוזרותיה. 'חֹק' פירושו חלק קבוע או משימות. זה מראה על אחריות, מסירות ודאגה לכולם - לא רק למשפחתה הקרובה."
+                },
+                image: "🌅"
+            },
+            {
+                number: 16,
+                text: "זָמְמָה שָׂדֶה וַתִּקָּחֵהוּ; מִפְּרִי כַפֶּיהָ נָטְעָה כָּרֶם",
+                explanation: {
+                    title: "עצמאות כלכלית ויכולת השקעה",
+                    text: "היא בוחנת שדה, מתכננת את הרכישה ורוכשת אותו. מרווחי עבודתה היא משקיעה בנטיעת כרם - השקעה לטווח ארוך. זה מלמד על יכולת קבלת החלטות כלכליות חכמות, חשיבה עסקית ועצמאות כלכלית."
+                },
+                image: "🌳"
+            },
+            {
+                number: 17,
+                text: "חָגְרָה בְעוֹז מָתְנֶיהָ; וַתְּאַמֵּץ זְרֹעֹתֶיהָ",
+                explanation: {
+                    title: "כוח ועוצמה",
+                    text: "ביטוי מטפורי למרץ ולאנרגיה. היא חגורה בכוח (כמו לוחם שחוגר חגורה לקרב) ומחזקת את זרועותיה לעבודה. זה מדבר על נחישות, כוח פיזי ונפשי, ומוכנות לפעול."
+                },
+                image: "💪"
+            },
+            {
+                number: 18,
+                text: "טָעֲמָה כִּי-טוֹב סַחְרָהּ; לֹא-יִכְבֶּה בַלַּיְלָה נֵרָהּ",
+                explanation: {
+                    title: "הצלחה עסקית ושקידה",
+                    text: "היא יודעת שעסקיה מצליחים ומרוויחים. 'נרה לא יכבה בלילה' אומר שהיא ממשיכה לעבוד גם בשעות המאוחרות כשצריך. זו שקידה והתמדה, אך גם סיפוק מהצלחה."
+                },
+                image: "🕯️"
+            },
+            {
+                number: 19,
+                text: "יָדֶיהָ שִׁלְּחָה בַכִּישׁוֹר; וְכַפֶּיהָ תָּמְכוּ פָלֶךְ",
+                explanation: {
+                    title: "מיומנות בעבודת יד",
+                    text: "הכישור והפלך הם כלי עבודה לטוויית חוטים. הפסוק מתאר את מיומנותה בטווייה ובעבודות יד מדויקות. זו אומנות שדורשת סבלנות, דיוק ומיומנות."
+                },
+                image: "🪡"
+            },
+            {
+                number: 20,
+                text: "כַּפָּהּ פָּרְשָׂה לֶעָנִי; וְיָדֶיהָ שִׁלְּחָה לָאֶבְיוֹן",
+                explanation: {
+                    title: "נדיבות וחסד",
+                    text: "למרות עיסוקיה הרבים והצלחתה, היא לא שוכחת את הנזקקים. היא נותנת לעניים ולאביונים. זה מלמד על ערכים חברתיים, רגישות ונדיבות. הצלחה אמיתית כוללת גם נתינה לאחרים."
+                },
+                image: "🤲"
+            },
+            {
+                number: 21,
+                text: "לֹא-תִירָא לְבֵיתָהּ מִשָּׁלֶג; כִּי כָל-בֵּיתָהּ לָבֻשׁ שָׁנִים",
+                explanation: {
+                    title: "תכנון מראש ודאגה",
+                    text: "היא לא חוששת מהחורף כי כל משפחתה לבושה 'שנים' - בגדים כפולים או צמר איכותי שמחמם. זה מלמד על תכנון מראש, דאגה והיערכות לעתיד."
+                },
+                image: "❄️"
+            },
+            {
+                number: 22,
+                text: "מַרְבַדִּים עָשְׂתָה-לָּהּ; שֵׁשׁ וְאַרְגָּמָן לְבוּשָׁהּ",
+                explanation: {
+                    title: "טעם אסתטי וכבוד עצמי",
+                    text: "היא עושה לעצמה שטיחים יפים ולובשת בגדים איכותיים (שש - פשתן עדין, ארגמן - צבע יקר). זה מלמד שדאגה לאחרים לא באה על חשבון עצמה. יש חשיבות ליופי ולכבוד עצמי."
+                },
+                image: "👗"
+            },
+            {
+                number: 23,
+                text: "נוֹדָע בַּשְּׁעָרִים בַּעְלָהּ; בְּשִׁבְתּוֹ עִם-זִקְנֵי-אָרֶץ",
+                explanation: {
+                    title: "גאווה משפחתית",
+                    text: "בעלה מכובד בשערי העיר (מקום התכנסות המנהיגים) ויושב עם זקני הארץ. הצלחתה ותמיכתה מאפשרות לו להיות פעיל בחיים הציבוריים. זו שותפות אמיתית שבה כל אחד תורם להצלחת השני."
+                },
+                image: "🏛️"
+            },
+            {
+                number: 24,
+                text: "סָדִין עָשְׂתָה וַתִּמְכֹּר; וַחֲגוֹר נָתְנָה לַכְּנַעֲנִי",
+                explanation: {
+                    title: "יזמות ועסקים",
+                    text: "היא מייצרת בגדים (סדינים וחגורות) ומוכרת אותם לסוחרים. זו פעילות עסקית אמיתית - ייצור ומסחר. היא לא רק מנהלת בית, אלא גם אשת עסקים מצליחה."
+                },
+                image: "🏪"
+            },
+            {
+                number: 25,
+                text: "עֹז-וְהָדָר לְבוּשָׁהּ; וַתִּשְׂחַק לְיוֹם אַחֲרוֹן",
+                explanation: {
+                    title: "ביטחון עצמי ואופטימיות",
+                    text: "היא 'לבושה' כוח והדר - זו מטפורה למצב נפשי של ביטחון עצמי וכבוד. 'תשחק ליום אחרון' אומר שהיא מסתכלת לעתיד בביטחון ואופטימיות, ללא חרדה. זו נפשיות חיובית."
+                },
+                image: "✨"
+            },
+            {
+                number: 26,
+                text: "פִּיהָ פָּתְחָה בְחָכְמָה; וְתוֹרַת-חֶסֶד עַל-לְשׁוֹנָהּ",
+                explanation: {
+                    title: "חכמה ודיבור טוב",
+                    text: "כשהיא מדברת, דבריה חכמים. 'תורת חסד על לשונה' מלמד שהיא מדברת בטוב לב ובנעימות, לא בגסות או בזלזול. השילוב של חכמה וחסד בדיבור הוא נדיר וחשוב."
+                },
+                image: "💬"
+            },
+            {
+                number: 27,
+                text: "צוֹפִיָּה הֲלִיכוֹת בֵּיתָהּ; וְלֶחֶם עַצְלוּת לֹא תֹאכֵל",
+                explanation: {
+                    title: "ניהול ופיקוח",
+                    text: "היא משגיחה על כל מה שקורה בביתה ולא אוכלת 'לחם עצלות' - כלומר, לא עצלה. היא פעילה, עירנית ומעורבת בכל היבטי הבית. זו אחריות מלאה וניהול פעיל."
+                },
+                image: "👁️"
+            },
+            {
+                number: 28,
+                text: "קָמוּ בָנֶיהָ וַיְאַשְּׁרוּהָ; בַּעְלָהּ וַיְהַלְלָהּ",
+                explanation: {
+                    title: "הוקרה ואהבה",
+                    text: "ילדיה קמים ומברכים אותה, ובעלה משבח אותה. זו התוצאה של כל מעשיה הטובים - אהבה והוקרה מהמשפחה. ההערכה באה מאלה שהכי קרובים אליה ורואים את מסירותה."
+                },
+                image: "👨‍👩‍👧‍👦"
+            },
+            {
+                number: 29,
+                text: "רַבּוֹת בָּנוֹת עָשׂוּ חָיִל; וְאַתְּ עָלִית עַל-כֻּלָּנָה",
+                explanation: {
+                    title: "ייחודיות ומצוינות",
+                    text: "נשים רבות עשו דברים טובים, אך את עלית על כולן. זו הכרה בייחודיות שלה ובמצוינותה. הפסוק אומר שלמרות שיש נשים טובות רבות, היא בולטת במיוחד."
+                },
+                image: "🌟"
+            },
+            {
+                number: 30,
+                text: "שֶׁקֶר הַחֵן וְהֶבֶל הַיֹּפִי; אִשָּׁה יִרְאַת-ה' הִיא תִתְהַלָּל",
+                explanation: {
+                    title: "ערכים פנימיים לעומת חיצוניים",
+                    text: "חן חיצוני הוא מטעה, ויופי פיזי חולף (הבל). האישה שתתהלל באמת היא זו שיראת ה' בה - כלומר, יש לה ערכים, מוסר ואמונה. זה המסר המרכזי: החשוב הוא מה שבפנים, לא המראה החיצוני."
+                },
+                image: "💎"
+            },
+            {
+                number: 31,
+                text: "תְּנוּ-לָהּ מִפְּרִי יָדֶיהָ; וִיהַלְלוּהָ בַשְּׁעָרִים מַעֲשֶׂיהָ",
+                explanation: {
+                    title: "פסוק סיום - שכר ראוי",
+                    text: "תנו לה את מה שמגיע לה על פרי עמלה, ושמעשיה ישבחו אותה בשערי העיר (במקום הציבורי). זו קריאה לתת לה הכרה ציבורית והוקרה על כל מה שעשתה. היא ראויה לכבוד ולהערכה פומבית."
+                },
+                image: "🏆"
+            }
+        ];
+
+        let currentVerseIndex = null;
+
+        function renderVerses() {
+            const versesList = document.getElementById('verses-list');
+            versesList.innerHTML = verses.map((verse, index) => `
+                <div class="verse-item" onclick="selectVerse(${index})">
+                    <span class="verse-number">${verse.number}</span>
+                    <span class="verse-text">${verse.text}</span>
+                </div>
+            `).join('');
+        }
+
+        function selectVerse(index) {
+            currentVerseIndex = index;
+            
+            document.querySelectorAll('.verse-item').forEach((item, i) => {
+                if (i === index) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+
+            const verse = verses[index];
+            const explanationContent = document.getElementById('explanation-content');
+
+            explanationContent.innerHTML = `
+                <div class="selected-verse">
+                    <strong>פסוק ${verse.number}:</strong><br>
+                    ${verse.text}
+                </div>
+                <div class="explanation-text">
+                    <h3>${verse.explanation.title}</h3>
+                    <p>${verse.explanation.text}</p>
+                </div>
+                <div class="image-container">
+                    <div style="font-size: 120px;">${verse.image}</div>
+                </div>
+            `;
+        }
+
+        renderVerses();
+    </script>
+</body>
+</html>
